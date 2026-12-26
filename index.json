@@ -1,5 +1,14 @@
 [
   {
+    "package": "com.adva.av",
+    "name": "",
+    "version": "1.0",
+    "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.av-v1.0/com.adva.av.apk",
+    "size": 23485085,
+    "sha256": "sha256:8c6378ac44d22e519597bc41b324a2d0863d1bf4322dedc6f99f19f06ff357b7",
+    "date": "2026-12-26T19:35:50Z"
+  },
+  {
     "isGame": false,
     "package": "com.adva.vln",
     "name": "VLN",
