@@ -16,23 +16,115 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" |
-          jq -s 'add
-            | map(select((.draft or .prerelease) | not)
-              | . as $r
-              | ($r.body // "" | fromjson? // {}) as $meta
-              | .assets[] | select(.name | endswith(".apk"))
-              | $meta + {
-                  package: ($r.tag_name | split("-v")[0]),
-                  name: $r.name,
-                  version: ($r.tag_name | split("-v")[1]),
-                  url: .browser_download_url,
-                  size: .size,
-                  sha256: .digest,
-                  date: $r.published_at
-                })
-            | group_by(.package)
-            | map(max_by(.date))' > index.json
+          python3 - <<'PY'
+          import glob, json, os, re, subprocess, tempfile, zipfile
+
+          REPO = os.environ['GITHUB_REPOSITORY']
+          AAPT = sorted(glob.glob(os.environ['ANDROID_HOME'] + '/build-tools/*/aapt'))[-1]
+
+          def gh(*args):
+              return subprocess.run(['gh', *args], check=True, capture_output=True, text=True).stdout
+
+          def releases():
+              page = 1
+              while True:
+                  batch = json.loads(gh('api', f'repos/{REPO}/releases?per_page=100&page={page}'))
+                  if not batch:
+                      return
+                  yield from batch
+                  page += 1
+
+          def description(body):
+              # phone keyboards like to type curly quotes
+              text = (body or '').replace('\u201c', '"').replace('\u201d', '"')
+              try:
+                  data = json.loads(text)
+              except ValueError:
+                  return {}
+              if not isinstance(data, dict):
+                  return {}
+              keys = ('developer', 'category', 'description', 'isGame', 'design')
+              return {k: data[k] for k in keys if k in data}
+
+          def asset(release, *names):
+              return next((a for a in release['assets'] if a['name'].lower() in names), None)
+
+          def extract_icon(apk, badging, folder):
+              with zipfile.ZipFile(apk) as z:
+                  found = sorted((int(d), p) for d, p in re.findall(r"application-icon-(\d+):'([^']+)'", badging)
+                                 if p.endswith(('.png', '.webp')))
+                  if found:
+                      path = found[-1][1]
+                  else:
+                      pattern = re.compile(r'res/(mipmap|drawable)[^/]*/ic_launcher(_round)?\.(png|webp)$')
+                      files = [i for i in z.infolist() if pattern.match(i.filename)]
+                      if not files:
+                          return None
+                      path = max(files, key=lambda i: i.file_size).filename
+                  target = os.path.join(folder, 'icon.' + path.rsplit('.', 1)[1])
+                  with open(target, 'wb') as out:
+                      out.write(z.read(path))
+                  return target
+
+          def inspect(release, apk_asset):
+              tag = release['tag_name']
+              with tempfile.TemporaryDirectory() as folder:
+                  gh('release', 'download', tag, '-R', REPO, '-p', apk_asset['name'], '-D', folder)
+                  apk = os.path.join(folder, apk_asset['name'])
+                  badging = subprocess.run([AAPT, 'dump', 'badging', apk], check=True,
+                                           capture_output=True, text=True).stdout
+                  package = re.search(r"package: name='([^']+)'", badging).group(1)
+                  version = re.search(r"versionName='([^']*)'", badging)
+                  info = {'package': package, 'version': (version and version.group(1)) or '1', 'extractedIcon': ''}
+                  if not asset(release, 'icon.png', 'icon.webp'):
+                      icon = extract_icon(apk, badging, folder)
+                      if icon:
+                          gh('release', 'upload', tag, icon, '-R', REPO, '--clobber')
+                          info['extractedIcon'] = (f'https://github.com/{REPO}/releases/download/'
+                                                   f'{tag}/{os.path.basename(icon)}')
+                  return info
+
+          try:
+              with open('index.json') as f:
+                  cache = {e['sha256']: e for e in json.load(f) if 'inspected' in e}
+          except (OSError, ValueError):
+              cache = {}
+
+          entries = {}
+          for release in releases():
+              if release['draft'] or release['prerelease']:
+                  continue
+              apk = next((a for a in release['assets'] if a['name'].lower().endswith('.apk')), None)
+              if not apk:
+                  continue
+              try:
+                  old = cache.get(apk.get('digest'))
+                  info = old['inspected'] if old else inspect(release, apk)
+                  icon = asset(release, 'icon.png', 'icon.webp')
+                  watermark = asset(release, 'watermark.png', 'watermark.webp', 'watermark.jpg')
+                  entry = description(release['body'])
+                  entry.update({
+                      'package': info['package'],
+                      'name': release['name'] or info['package'],
+                      'version': info['version'],
+                      'url': apk['browser_download_url'],
+                      'size': apk['size'],
+                      'sha256': apk.get('digest'),
+                      'date': release['published_at'],
+                      'icon': icon['browser_download_url'] if icon else info['extractedIcon'],
+                      'watermark': watermark['browser_download_url'] if watermark else '',
+                      'inspected': info,
+                  })
+              except Exception as error:
+                  print('Skipped', release['tag_name'], '-', error)
+                  continue
+              known = entries.get(entry['package'])
+              if not known or entry['date'] > known['date']:
+                  entries[entry['package']] = entry
+
+          with open('index.json', 'w') as f:
+              json.dump(sorted(entries.values(), key=lambda e: e['date'], reverse=True), f, indent=1)
+          PY
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add index.json
