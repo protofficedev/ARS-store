@@ -1,35 +1,26 @@
 [
- {
-  "isGame": false,
-  "package": "com.adva.vln",
-  "name": "VLN",
-  "version": "1.2",
-  "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.2/VLN-1.2.apk",
-  "size": 11936095,
-  "sha256": "sha256:43645611de087ff8aa6ebe51f7bece3fe4e698a01902374146751625cfe09824",
-  "date": "2026-12-26T20:07:55Z",
-  "icon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.2/icon.webp",
-  "watermark": "",
-  "inspected": {
-   "package": "com.adva.vln",
-   "version": "1.2",
-   "extractedIcon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.2/icon.webp"
+  {
+    "developer": "Adva",
+    "category": "Tools",
+    "description": "Secure Purchases and nice interface",
+    "isGame": false,
+    "design": "sd",
+    "package": "com.adva.av",
+    "name": "Adva AV",
+    "version": "1.0",
+    "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.av-v1.0/com.adva.av.apk",
+    "size": 23485085,
+    "sha256": "sha256:8c6378ac44d22e519597bc41b324a2d0863d1bf4322dedc6f99f19f06ff357b7",
+    "date": "2026-12-26T19:35:50Z"
+  },
+  {
+    "isGame": false,
+    "package": "com.adva.vln",
+    "name": "VLN",
+    "version": "1.2",
+    "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.2/VLN-1.2.apk",
+    "size": 11936095,
+    "sha256": "sha256:43645611de087ff8aa6ebe51f7bece3fe4e698a01902374146751625cfe09824",
+    "date": "2026-12-26T20:07:55Z"
   }
- },
- {
-  "package": "com.av",
-  "name": "Adva AV",
-  "version": "1.0",
-  "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.av-v1.0/com.adva.av.apk",
-  "size": 23485085,
-  "sha256": "sha256:8c6378ac44d22e519597bc41b324a2d0863d1bf4322dedc6f99f19f06ff357b7",
-  "date": "2026-12-26T19:35:50Z",
-  "icon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.av-v1.0/icon.png",
-  "watermark": "",
-  "inspected": {
-   "package": "com.av",
-   "version": "1.0",
-   "extractedIcon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.av-v1.0/icon.png"
-  }
- }
 ]
