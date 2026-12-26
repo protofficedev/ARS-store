@@ -1,24 +1,5 @@
 [
  {
-  "isGame": false,
-  "package": "com.adva.vln",
-  "name": "VLN",
-  "version": "1.5",
-  "versionCode": 6,
-  "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.5/VLN-1.5.apk",
-  "size": 11936095,
-  "sha256": "sha256:ba7672d3a19fb13e0ee28571f1992e251d6a2902dc591c8996634b00c66ce97b",
-  "date": "2026-12-26T20:41:15Z",
-  "icon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.5/icon.webp",
-  "watermark": "",
-  "inspected": {
-   "package": "com.adva.vln",
-   "version": "1.5",
-   "versionCode": 6,
-   "extractedIcon": ""
-  }
- },
- {
   "developer": "Adva",
   "category": "Tools",
   "description": "Secure Purchases and nice interface",
@@ -36,6 +17,25 @@
   "watermark": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.av-v1.0/watermark.png",
   "inspected": {
    "package": "com.av",
+   "version": "1.0",
+   "versionCode": 1,
+   "extractedIcon": ""
+  }
+ },
+ {
+  "isGame": false,
+  "package": "com.adva.vln",
+  "name": "VLN",
+  "version": "1.0",
+  "versionCode": 1,
+  "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.0/VLN-1.0.apk",
+  "size": 11936095,
+  "sha256": "sha256:aad932411cc6b35811c966a095a15aa77993bbe1e5dde1cf2d6ec1f32a6769b2",
+  "date": "2026-12-26T09:09:41Z",
+  "icon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.0/icon.webp",
+  "watermark": "",
+  "inspected": {
+   "package": "com.adva.vln",
    "version": "1.0",
    "versionCode": 1,
    "extractedIcon": ""
