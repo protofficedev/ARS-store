@@ -75,7 +75,8 @@ jobs:
                                            capture_output=True, text=True).stdout
                   package = re.search(r"package: name='([^']+)'", badging).group(1)
                   version = re.search(r"versionName='([^']*)'", badging)
-                  info = {'package': package, 'version': (version and version.group(1)) or '1', 'extractedIcon': ''}
+                  code = re.search(r"versionCode='(\d+)'", badging)
+                  info = {'package': package, 'version': (version and version.group(1)) or '1', 'versionCode': int(code.group(1)) if code else 0, 'extractedIcon': ''}
                   if not asset(release, 'icon.png', 'icon.webp'):
                       icon = extract_icon(apk, badging, folder)
                       if icon:
@@ -86,7 +87,7 @@ jobs:
 
           try:
               with open('index.json') as f:
-                  cache = {e['sha256']: e for e in json.load(f) if 'inspected' in e}
+                  cache = {e['sha256']: e for e in json.load(f) if 'versionCode' in e.get('inspected', {})}
           except (OSError, ValueError):
               cache = {}
 
@@ -107,6 +108,7 @@ jobs:
                       'package': info['package'],
                       'name': release['name'] or info['package'],
                       'version': info['version'],
+                      'versionCode': info['versionCode'],
                       'url': apk['browser_download_url'],
                       'size': apk['size'],
                       'sha256': apk.get('digest'),
