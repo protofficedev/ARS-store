@@ -1,60 +1,39 @@
-name: build
+name: index
 on:
-  push:
-    branches: [main]
+  release:
+    types: [published, edited, deleted]
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: build
+concurrency: index
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      STORE: protofficedev/ARS-store
-      GH_TOKEN: ${{ secrets.STORE_TOKEN }}
-      VLN_KS_PASS: ${{ secrets.KS_PASS }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 17
-      - name: Unzip project
-        run: unzip -q VLN_PlayStore.zip
-      - name: Signing key (created once, kept in this private repo)
+          ref: ${{ github.event.repository.default_branch }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ ! -f vln-signing.jks ]; then
-            keytool -genkeypair -keystore vln-signing.jks -alias vln -keyalg RSA -keysize 2048 \
-              -validity 10000 -dname CN=VLN -storepass "$VLN_KS_PASS" -keypass "$VLN_KS_PASS"
-            git config user.name github-actions
-            git config user.email github-actions@github.com
-            git add -f vln-signing.jks
-            git commit -m "add signing key"
-            git push
-          fi
-      - name: Build
-        working-directory: VLN
-        run: VLN_KEYSTORE="$GITHUB_WORKSPACE/vln-signing.jks" bash gradlew assembleDebug
-      - name: Prepare store repo
-        run: |
-          gh repo view "$STORE" > /dev/null 2>&1 || gh repo create "$STORE" --public --add-readme
-          file=VLN/store-repo/.github/workflows/index.yml
-          path="repos/$STORE/contents/.github/workflows/index.yml"
-          if ! sha=$(gh api "$path" -q .sha 2>/dev/null); then sha=""; fi
-          if [ "$sha" != "$(git hash-object "$file")" ]; then
-            gh api -X PUT "$path" -f message="index workflow" \
-              -f content="$(base64 -w0 "$file")" ${sha:+-f sha="$sha"} > /dev/null
-          fi
-      - name: Publish
-        run: |
-          version=$(grep -oP 'versionName\s*=\s*"\K[^"]+' VLN/app/build.gradle.kts)
-          tag="com.adva.vln-v$version"
-          cp VLN/app/build/outputs/apk/debug/app-debug.apk "VLN-$version.apk"
-          if gh release view "$tag" -R "$STORE" > /dev/null 2>&1; then
-            gh release upload "$tag" "VLN-$version.apk" -R "$STORE" --clobber
-          else
-            gh release create "$tag" "VLN-$version.apk" -R "$STORE" --title VLN --notes '{"isGame":false}'
-          fi
-          sleep 15
-          gh workflow run index.yml -R "$STORE" || true
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" |
+          jq -s 'add
+            | map(select((.draft or .prerelease) | not)
+              | . as $r
+              | ($r.body // "" | fromjson? // {}) as $meta
+              | .assets[] | select(.name | endswith(".apk"))
+              | $meta + {
+                  package: ($r.tag_name | split("-v")[0]),
+                  name: $r.name,
+                  version: ($r.tag_name | split("-v")[1]),
+                  url: .browser_download_url,
+                  size: .size,
+                  sha256: .digest,
+                  date: $r.published_at
+                })
+            | group_by(.package)
+            | map(max_by(.date))' > index.json
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add index.json
+          git diff --cached --quiet || (git commit -m "update index" && git push)
