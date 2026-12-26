@@ -1,0 +1,39 @@
+name: index
+on:
+  release:
+    types: [published, edited, deleted]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: index
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" |
+          jq -s 'add
+            | map(select((.draft or .prerelease) | not)
+              | . as $r
+              | ($r.body // "" | fromjson? // {}) as $meta
+              | .assets[] | select(.name | endswith(".apk"))
+              | $meta + {
+                  package: ($r.tag_name | split("-v")[0]),
+                  name: $r.name,
+                  version: ($r.tag_name | split("-v")[1]),
+                  url: .browser_download_url,
+                  size: .size,
+                  sha256: .digest,
+                  date: $r.published_at
+                })
+            | group_by(.package)
+            | map(max_by(.date))' > index.json
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add index.json
+          git diff --cached --quiet || (git commit -m "update index" && git push)
