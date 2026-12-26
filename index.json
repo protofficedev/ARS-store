@@ -1,44 +1,26 @@
 [
- {
-  "isGame": false,
-  "package": "com.adva.vln",
-  "name": "VLN",
-  "version": "1.6",
-  "versionCode": 7,
-  "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.6/VLN-1.6.apk",
-  "size": 11936099,
-  "sha256": "sha256:7b485d213f3439b7f9e8a2c435692c5df09cf584e67dc1e77e4f54c8047be713",
-  "date": "2026-12-26T21:01:02Z",
-  "icon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.6/icon.webp",
-  "watermark": "",
-  "inspected": {
-   "package": "com.adva.vln",
-   "version": "1.6",
-   "versionCode": 7,
-   "extractedIcon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.6/icon.webp"
+  {
+    "developer": "Adva",
+    "category": "Tools",
+    "description": "Secure Purchases and nice interface",
+    "isGame": false,
+    "design": "sd",
+    "package": "com.adva.av",
+    "name": "Adva AV",
+    "version": "1.0",
+    "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.av-v1.0/com.adva.av.apk",
+    "size": 23485085,
+    "sha256": "sha256:8c6378ac44d22e519597bc41b324a2d0863d1bf4322dedc6f99f19f06ff357b7",
+    "date": "2026-12-26T19:35:50Z"
+  },
+  {
+    "isGame": false,
+    "package": "com.adva.vln",
+    "name": "VLN",
+    "version": "1.6",
+    "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.6/VLN-1.6.apk",
+    "size": 11936099,
+    "sha256": "sha256:7b485d213f3439b7f9e8a2c435692c5df09cf584e67dc1e77e4f54c8047be713",
+    "date": "2026-12-26T21:01:02Z"
   }
- },
- {
-  "developer": "Adva",
-  "category": "Tools",
-  "description": "Secure Purchases and nice interface",
-  "isGame": false,
-  "design": "sd",
-  "package": "com.av",
-  "name": "Adva AV",
-  "version": "1.0",
-  "versionCode": 1,
-  "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.av-v1.0/com.adva.av.apk",
-  "size": 23485085,
-  "sha256": "sha256:8c6378ac44d22e519597bc41b324a2d0863d1bf4322dedc6f99f19f06ff357b7",
-  "date": "2026-12-26T19:35:50Z",
-  "icon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.av-v1.0/icon.png",
-  "watermark": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.av-v1.0/watermark.png",
-  "inspected": {
-   "package": "com.av",
-   "version": "1.0",
-   "versionCode": 1,
-   "extractedIcon": ""
-  }
- }
 ]
