@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "isGame": false,
+    "package": "com.adva.vln",
+    "name": "VLN",
+    "version": "1.0",
+    "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v1.0/VLN-1.0.apk",
+    "size": 11936095,
+    "sha256": "sha256:aad932411cc6b35811c966a095a15aa77993bbe1e5dde1cf2d6ec1f32a6769b2",
+    "date": "2026-12-26T09:09:41Z"
+  }
+]
