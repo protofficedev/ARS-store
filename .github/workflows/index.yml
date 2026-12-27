@@ -15,9 +15,11 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
       - env:
           GH_TOKEN: ${{ github.token }}
+          PAID_TOKEN: ${{ secrets.PAID_TOKEN }}
+          BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           python3 - <<'PY'
-          import glob, json, os, re, subprocess, tempfile, zipfile
+          import glob, json, os, re, shutil, subprocess, tempfile, zipfile
 
           REPO = os.environ['GITHUB_REPOSITORY']
           AAPT = sorted(glob.glob(os.environ['ANDROID_HOME'] + '/build-tools/*/aapt'))[-1]
@@ -100,6 +102,12 @@ jobs:
           except (OSError, ValueError):
               cache = {}
 
+          def add(entry):
+              known = entries.get(entry['package'])
+              # a paid listing always wins over a free one of the same package
+              if not known or (entry.get('priceCents', 0) > 0, entry['date']) > (known.get('priceCents', 0) > 0, known['date']):
+                  entries[entry['package']] = entry
+
           entries = {}
           for release in releases():
               if release['draft'] or release['prerelease']:
@@ -130,14 +138,92 @@ jobs:
               except Exception as error:
                   print('Skipped', release['tag_name'], '-', error)
                   continue
-              known = entries.get(entry['package'])
-              if not known or entry['date'] > known['date']:
-                  entries[entry['package']] = entry
+              add(entry)
+
+          # Paid apps: the APK stays in the private repo, only pictures and details are copied here
+          PAID = REPO.split('/')[0] + '/ARS-paid'
+
+          def paid_gh(*args):
+              env = dict(os.environ, GH_TOKEN=os.environ['PAID_TOKEN'])
+              return subprocess.run(['gh', *args], check=True, capture_output=True, text=True, env=env).stdout
+
+          def price_cents(body):
+              text = (body or '').replace('\u201c', '"').replace('\u201d', '"')
+              try:
+                  return round(float(json.loads(text)['price']) * 100)
+              except (ValueError, TypeError, KeyError):
+                  return 0
+
+          def paid_entry(release):
+              tag = release['tag_name']
+              apk = next((a for a in release['assets'] if a['name'].lower().endswith('.apk')), None)
+              cents = price_cents(release['body'])
+              if not apk or cents <= 0:
+                  print('Skipped paid release', tag, '- it needs an APK and a "price"')
+                  return None
+              folder = os.path.join('paid', re.sub(r'[^A-Za-z0-9._-]', '_', tag))
+              shutil.rmtree(folder, ignore_errors=True)
+              os.makedirs(folder)
+              raw = f"https://raw.githubusercontent.com/{REPO}/{os.environ['BRANCH']}/{folder}"
+              with tempfile.TemporaryDirectory() as temp:
+                  paid_gh('release', 'download', tag, '-R', PAID, '-p', apk['name'], '-D', temp)
+                  path = os.path.join(temp, apk['name'])
+                  badging = subprocess.run([AAPT, 'dump', 'badging', path], check=True,
+                                           capture_output=True, text=True).stdout
+                  version = re.search(r"versionName='([^']*)'", badging)
+                  code = re.search(r"versionCode='(\d+)'", badging)
+
+                  def copy(a):
+                      paid_gh('release', 'download', tag, '-R', PAID, '-p', a['name'], '-D', folder)
+                      return f"{raw}/{a['name']}"
+
+                  icon = asset(release, 'icon.png', 'icon.webp')
+                  if icon:
+                      icon_url = copy(icon)
+                  else:
+                      found = extract_icon(path, badging, folder)
+                      icon_url = f'{raw}/{os.path.basename(found)}' if found else ''
+                  watermark = asset(release, 'watermark.png', 'watermark.webp', 'watermark.jpg')
+                  shots = sorted((int(m.group(1)), a) for a in release['assets']
+                                 for m in [re.fullmatch(r'ss(\d+)\.(png|webp|jpg|jpeg)', a['name'].lower())] if m)
+                  package = re.search(r"package: name='([^']+)'", badging).group(1)
+                  entry = description(release['body'])
+                  entry.update({
+                      'package': package,
+                      'name': release['name'] or package,
+                      'version': (version and version.group(1)) or '1',
+                      'versionCode': int(code.group(1)) if code else 0,
+                      'url': '',
+                      'priceCents': cents,
+                      'assetId': apk['id'],
+                      'size': apk['size'],
+                      'sha256': apk.get('digest'),
+                      'date': release['published_at'],
+                      'icon': icon_url,
+                      'watermark': copy(watermark) if watermark else '',
+                      'screenshots': [copy(a) for _, a in shots],
+                  })
+                  return entry
+
+          shutil.rmtree('paid', ignore_errors=True)
+          if os.environ.get('PAID_TOKEN'):
+              try:
+                  for release in json.loads(paid_gh('api', f'repos/{PAID}/releases?per_page=100')):
+                      if release['draft'] or release['prerelease']:
+                          continue
+                      try:
+                          entry = paid_entry(release)
+                          if entry:
+                              add(entry)
+                      except Exception as error:
+                          print('Skipped paid release', release['tag_name'], '-', error)
+              except Exception as error:
+                  print('Could not read the paid repo -', error)
 
           with open('index.json', 'w') as f:
               json.dump(sorted(entries.values(), key=lambda e: e['date'], reverse=True), f, indent=1)
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add index.json
+          git add -A index.json $(ls -d paid 2>/dev/null)
           git diff --cached --quiet || (git commit -m "update index" && git push)
