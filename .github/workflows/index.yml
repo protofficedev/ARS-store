@@ -49,6 +49,15 @@ jobs:
           def asset(release, *names):
               return next((a for a in release['assets'] if a['name'].lower() in names), None)
 
+          def screenshots(release):
+              # ss1.png, ss2.png, ... shown in that order on the app page
+              found = []
+              for a in release['assets']:
+                  match = re.fullmatch(r'ss(\d+)\.(png|webp|jpg|jpeg)', a['name'].lower())
+                  if match:
+                      found.append((int(match.group(1)), a['browser_download_url']))
+              return [url for _, url in sorted(found)]
+
           def extract_icon(apk, badging, folder):
               with zipfile.ZipFile(apk) as z:
                   found = sorted((int(d), p) for d, p in re.findall(r"application-icon-(\d+):'([^']+)'", badging)
@@ -115,6 +124,7 @@ jobs:
                       'date': release['published_at'],
                       'icon': icon['browser_download_url'] if icon else info['extractedIcon'],
                       'watermark': watermark['browser_download_url'] if watermark else '',
+                      'screenshots': screenshots(release),
                       'inspected': info,
                   })
               except Exception as error:
