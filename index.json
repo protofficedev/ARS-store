@@ -1,5 +1,25 @@
 [
  {
+  "isGame": false,
+  "package": "com.adva.vln",
+  "name": "VLN",
+  "version": "3.0",
+  "versionCode": 21,
+  "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v3.0/VLN-3.0.apk",
+  "size": 14245760,
+  "sha256": "sha256:54e4fac7ba8bdf802ac2ac8ddff3b240a7394b683dceace26da2b64e0e683470",
+  "date": "2026-12-28T22:01:17Z",
+  "icon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v3.0/icon.webp",
+  "watermark": "",
+  "screenshots": [],
+  "inspected": {
+   "package": "com.adva.vln",
+   "version": "3.0",
+   "versionCode": 21,
+   "extractedIcon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v3.0/icon.webp"
+  }
+ },
+ {
   "developer": "Adva",
   "category": "Tools",
   "description": "A small app to test buying",
@@ -17,26 +37,6 @@
   "icon": "",
   "watermark": "",
   "screenshots": []
- },
- {
-  "isGame": false,
-  "package": "com.adva.vln",
-  "name": "VLN",
-  "version": "2.9",
-  "versionCode": 20,
-  "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v2.9/VLN-2.9.apk",
-  "size": 14229372,
-  "sha256": "sha256:49f0af5691386cf323cb69c08e19c0a97a0d063bac02b1bd3a7a7a132625d30b",
-  "date": "2026-12-28T21:48:37Z",
-  "icon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v2.9/icon.webp",
-  "watermark": "",
-  "screenshots": [],
-  "inspected": {
-   "package": "com.adva.vln",
-   "version": "2.9",
-   "versionCode": 20,
-   "extractedIcon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v2.9/icon.webp"
-  }
  },
  {
   "developer": "Adva",
