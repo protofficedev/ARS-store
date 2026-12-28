@@ -3,20 +3,20 @@
   "isGame": false,
   "package": "com.adva.vln",
   "name": "VLN",
-  "version": "2.6",
-  "versionCode": 17,
-  "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v2.6/VLN-2.6.apk",
+  "version": "2.7",
+  "versionCode": 18,
+  "url": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v2.7/VLN-2.7.apk",
   "size": 14229204,
-  "sha256": "sha256:c38651099d39d4cac8b5cdd91fcc329e8680c039b337ebcfad9384d32cf43609",
-  "date": "2026-12-28T10:54:10Z",
-  "icon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v2.6/icon.webp",
+  "sha256": "sha256:4e47852c5d2f192bb68f78631fa84b8e1d80257a0db3287109d5277cfa711159",
+  "date": "2026-12-28T20:55:59Z",
+  "icon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v2.7/icon.webp",
   "watermark": "",
   "screenshots": [],
   "inspected": {
    "package": "com.adva.vln",
-   "version": "2.6",
-   "versionCode": 17,
-   "extractedIcon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v2.6/icon.webp"
+   "version": "2.7",
+   "versionCode": 18,
+   "extractedIcon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v2.7/icon.webp"
   }
  },
  {
