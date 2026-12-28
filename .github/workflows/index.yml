@@ -147,19 +147,22 @@ jobs:
               env = dict(os.environ, GH_TOKEN=os.environ['PAID_TOKEN'])
               return subprocess.run(['gh', *args], check=True, capture_output=True, text=True, env=env).stdout
 
-          def price_cents(body):
+          def price(body):
+              # "price": 1.5 is paid once, "subscription": 1.5 is paid every 30 days
               text = (body or '').replace('\u201c', '"').replace('\u201d', '"')
               try:
-                  return round(float(json.loads(text)['price']) * 100)
+                  data = json.loads(text)
+                  monthly = 'subscription' in data
+                  return round(float(data['subscription' if monthly else 'price']) * 100), monthly
               except (ValueError, TypeError, KeyError):
-                  return 0
+                  return 0, False
 
           def paid_entry(release):
               tag = release['tag_name']
               apk = next((a for a in release['assets'] if a['name'].lower().endswith('.apk')), None)
-              cents = price_cents(release['body'])
+              cents, monthly = price(release['body'])
               if not apk or cents <= 0:
-                  print('Skipped paid release', tag, '- it needs an APK and a "price"')
+                  print('Skipped paid release', tag, '- it needs an APK and a "price" or "subscription"')
                   return None
               folder = os.path.join('paid', re.sub(r'[^A-Za-z0-9._-]', '_', tag))
               shutil.rmtree(folder, ignore_errors=True)
@@ -195,6 +198,7 @@ jobs:
                       'versionCode': int(code.group(1)) if code else 0,
                       'url': '',
                       'priceCents': cents,
+                      'subscription': monthly,
                       'assetId': apk['id'],
                       'size': apk['size'],
                       'sha256': apk.get('digest'),
