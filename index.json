@@ -1,5 +1,24 @@
 [
  {
+  "developer": "Adva",
+  "category": "Tools",
+  "description": "A small app to test buying",
+  "package": "com.adva.paidtest",
+  "name": "VLN Paid Test",
+  "version": "1.0",
+  "versionCode": 1,
+  "url": "",
+  "priceCents": 50,
+  "subscription": false,
+  "assetId": 961099669,
+  "size": 8611,
+  "sha256": "sha256:176e3f0cd134b37cfbe4408117dfd05b6e968589c2866bd918096afb1dac3d99",
+  "date": "2026-12-28T21:55:19Z",
+  "icon": "",
+  "watermark": "",
+  "screenshots": []
+ },
+ {
   "isGame": false,
   "package": "com.adva.vln",
   "name": "VLN",
