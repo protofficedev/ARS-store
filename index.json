@@ -1,5 +1,24 @@
 [
  {
+  "developer": "Adva",
+  "category": "Tools",
+  "description": "A small app to test buying",
+  "package": "com.adva.paidtest",
+  "name": "VLN Paid Test",
+  "version": "1.2",
+  "versionCode": 3,
+  "url": "",
+  "priceCents": 50,
+  "subscription": false,
+  "assetId": 963197226,
+  "size": 12707,
+  "sha256": "sha256:7386a8326d8b80034e9680e52dfbf05459840b6757378205948fb0b75bd319ea",
+  "date": "2026-12-29T06:07:59Z",
+  "icon": "",
+  "watermark": "",
+  "screenshots": []
+ },
+ {
   "isGame": false,
   "package": "com.adva.vln",
   "name": "VLN",
@@ -18,25 +37,6 @@
    "versionCode": 26,
    "extractedIcon": "https://github.com/protofficedev/ARS-store/releases/download/com.adva.vln-v3.5/icon.webp"
   }
- },
- {
-  "developer": "Adva",
-  "category": "Tools",
-  "description": "A small app to test buying",
-  "package": "com.adva.paidtest",
-  "name": "VLN Paid Test",
-  "version": "1.1",
-  "versionCode": 2,
-  "url": "",
-  "priceCents": 50,
-  "subscription": false,
-  "assetId": 963039007,
-  "size": 12707,
-  "sha256": "sha256:85d39110a793f017cf43a663b220ad102300c8c3b4f4d7d7fa51a520d4957197",
-  "date": "2026-12-29T05:30:15Z",
-  "icon": "",
-  "watermark": "",
-  "screenshots": []
  },
  {
   "developer": "Adva",
