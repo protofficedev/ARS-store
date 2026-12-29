@@ -23,6 +23,7 @@
   "developer": "Adva",
   "category": "Tools",
   "description": "A small app to test buying",
+  "premiumCents": 50,
   "package": "com.adva.paidtest",
   "name": "VLN Paid Test",
   "version": "1.1",
