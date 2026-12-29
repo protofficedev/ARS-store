@@ -48,6 +48,36 @@ jobs:
               keys = ('developer', 'category', 'description', 'isGame', 'design')
               return {k: data[k] for k in keys if k in data}
 
+          def premium(body):
+              # what an app sells inside itself: "premium": 0.5 is a monthly subscription,
+              # "products": {"noads": {"name": "Remove ads", "price": 1}} are paid once
+              text = (body or '').replace('\u201c', '"').replace('\u201d', '"')
+              try:
+                  data = json.loads(text)
+              except ValueError:
+                  return {}
+              if not isinstance(data, dict):
+                  return {}
+              found = {}
+              try:
+                  cents = round(float(data['premium']) * 100)
+                  if cents > 0:
+                      found['premiumCents'] = cents
+              except (ValueError, TypeError, KeyError):
+                  pass
+              products = []
+              listed = data.get('products')
+              for key, product in (listed.items() if isinstance(listed, dict) else []):
+                  try:
+                      cents = round(float(product['price']) * 100)
+                  except (ValueError, TypeError, KeyError):
+                      continue
+                  if cents > 0 and re.fullmatch(r'[a-z0-9_]{1,30}', key) and key != 'premium':
+                      products.append({'id': key, 'name': str(product.get('name') or key)[:60], 'cents': cents})
+              if products:
+                  found['products'] = products
+              return found
+
           def asset(release, *names):
               return next((a for a in release['assets'] if a['name'].lower() in names), None)
 
@@ -120,7 +150,7 @@ jobs:
                   info = old['inspected'] if old else inspect(release, apk)
                   icon = asset(release, 'icon.png', 'icon.webp')
                   watermark = asset(release, 'watermark.png', 'watermark.webp', 'watermark.jpg')
-                  entry = description(release['body'])
+                  entry = dict(description(release['body']), **premium(release['body']))
                   entry.update({
                       'package': info['package'],
                       'name': release['name'] or info['package'],
@@ -190,7 +220,7 @@ jobs:
                   shots = sorted((int(m.group(1)), a) for a in release['assets']
                                  for m in [re.fullmatch(r'ss(\d+)\.(png|webp|jpg|jpeg)', a['name'].lower())] if m)
                   package = re.search(r"package: name='([^']+)'", badging).group(1)
-                  entry = description(release['body'])
+                  entry = dict(description(release['body']), **premium(release['body']))
                   entry.update({
                       'package': package,
                       'name': release['name'] or package,
