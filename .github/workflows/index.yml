@@ -49,13 +49,34 @@ jobs:
               return {k: data[k] for k in keys if k in data}
 
           def premium(body):
-              # "premium": 0.5 is a monthly subscription the app sells inside itself
+              # what an app sells inside itself: "premium": 0.5 is a monthly subscription,
+              # "products": {"noads": {"name": "Remove ads", "price": 1}} are paid once
               text = (body or '').replace('\u201c', '"').replace('\u201d', '"')
               try:
-                  cents = round(float(json.loads(text)['premium']) * 100)
-              except (ValueError, TypeError, KeyError):
+                  data = json.loads(text)
+              except ValueError:
                   return {}
-              return {'premiumCents': cents} if cents > 0 else {}
+              if not isinstance(data, dict):
+                  return {}
+              found = {}
+              try:
+                  cents = round(float(data['premium']) * 100)
+                  if cents > 0:
+                      found['premiumCents'] = cents
+              except (ValueError, TypeError, KeyError):
+                  pass
+              products = []
+              listed = data.get('products')
+              for key, product in (listed.items() if isinstance(listed, dict) else []):
+                  try:
+                      cents = round(float(product['price']) * 100)
+                  except (ValueError, TypeError, KeyError):
+                      continue
+                  if cents > 0 and re.fullmatch(r'[a-z0-9_]{1,30}', key) and key != 'premium':
+                      products.append({'id': key, 'name': str(product.get('name') or key)[:60], 'cents': cents})
+              if products:
+                  found['products'] = products
+              return found
 
           def asset(release, *names):
               return next((a for a in release['assets'] if a['name'].lower() in names), None)
